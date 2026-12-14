@@ -1,0 +1,8 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="100" fill="#080d16"/>
+<circle cx="256" cy="256" r="205" fill="none" stroke="#247bb5" stroke-width="8"/>
+<path d="M65 220 L145 220 L175 165 L225 205 L256 155 L287 205 L337 165 L367 220 L447 220 L410 310 L360 350 L310 325 L256 365 L202 325 L152 350 L102 310 Z" fill="#dceaff"/>
+<path d="M160 245 Q256 190 352 245 L330 300 L256 325 L182 300 Z" fill="#080d16"/>
+<text x="256" y="430" font-size="36" text-anchor="middle" fill="#65bdff" font-family="Arial" letter-spacing="7">BATMAN</text>
+</svg>

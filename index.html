@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d16">
+<link rel="manifest" href="./manifest.json">
 <title>BATMAN OS</title>
 
 <style>
@@ -190,6 +191,14 @@ function saveNotes(){
 function loadNotes(){
  document.getElementById('notesText').value=localStorage.getItem('batman_notes')||'';
  document.getElementById('saveStatus').textContent="Notes loaded.";
+}
+
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("./sw.js")
+   .then(() => console.log("BATMAN OS: Offline ready"))
+   .catch(error => console.error(error));
+ });
 }
 </script>
 

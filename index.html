@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>BATMAN OS</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d16;color:#e5edf8;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:24px 20px;background:#101a2a;
+ border-bottom:1px solid #263c59;
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:4px}
+.sub{color:#7895b9;font-size:11px;letter-spacing:3px;margin-top:7px}
+.status{color:#55dca0;font-size:12px;margin-top:16px}
+nav{display:flex;overflow-x:auto;background:#101a2a}
+nav button{
+ flex:1;min-width:90px;padding:16px 8px;
+ background:none;color:#91a8c5;border:0;
+ border-bottom:2px solid transparent;
+}
+nav button.active{color:#65b5ff;border-color:#65b5ff}
+main{padding:18px;max-width:750px;margin:auto}
+h2{font-size:19px;color:#80bdff}
+.card{
+ background:#111e30;border:1px solid #263c59;
+ border-radius:12px;padding:17px;margin:14px 0;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{font-size:24px;font-weight:bold;color:#80bdff}
+small{color:#91a8c5}
+input,textarea{
+ width:100%;padding:13px;background:#080f1c;
+ color:white;border:1px solid #344c6b;
+ border-radius:8px;margin:8px 0;
+}
+textarea{min-height:110px;resize:vertical}
+.action{
+ background:#173d65;color:white;border:1px solid #3679b7;
+ border-radius:8px;padding:12px 16px;cursor:pointer;
+ margin:5px 3px 5px 0;
+}
+.action:hover{background:#245a8e}
+.page{display:none}
+.page.active{display:block}
+#reply{white-space:pre-wrap;line-height:1.6}
+footer{text-align:center;padding:25px;color:#58708d;font-size:11px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">BATMAN<span style="color:#65b5ff">.</span></div>
+ <div class="sub">PERSONAL TACTICAL INTERFACE</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">HOME</button>
+ <button onclick="showPage('assistant',this)">ALFRED AI</button>
+ <button onclick="showPage('gadgets',this)">GADGETS</button>
+ <button onclick="showPage('notes',this)">NOTES</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+ <h2>WELCOME BACK, DETECTIVE.</h2>
+ <div class="card">
+  <small>BATMAN OS</small>
+  <h1>GOTHAM<br>COMMAND</h1>
+  <p>Your personal command interface.</p>
+  <div class="status">● ALL LOCAL SYSTEMS READY</div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <small>SYSTEM</small>
+   <div class="stat">ONLINE</div>
+  </div>
+  <div class="card">
+   <small>STORAGE</small>
+   <div class="stat">LOCAL</div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>MISSION CONTROL</h2>
+  <p>Welcome to your personal Batman interface.</p>
+  <button class="action" onclick="showPage('assistant')">OPEN ALFRED</button>
+ </div>
+</section>
+
+<section id="assistant" class="page">
+ <h2>ALFRED — ASSISTANT</h2>
+ <div class="card">
+  <small>LOCAL ASSISTANT • BASIC MODE</small>
+  <p id="reply">Good day, Master Wayne. How may I assist?</p>
+ </div>
+ <input id="question" placeholder="Ask Alfred something...">
+ <button class="action" onclick="askAlfred()">SEND</button>
+ <button class="action" onclick="document.getElementById('question').value=''">CLEAR</button>
+ <p><small>This is a basic offline assistant, not a full AI model.</small></p>
+</section>
+
+<section id="gadgets" class="page">
+ <h2>GADGET DATABASE</h2>
+ <div class="card">
+  <h3>BATARANG</h3>
+  <small>Iconic fictional Batman gadget</small>
+ </div>
+ <div class="card">
+  <h3>GRAPNEL GUN</h3>
+  <small>Fictional traversal equipment</small>
+ </div>
+ <div class="card">
+  <h3>DETECTIVE VISION</h3>
+  <small>Fictional investigation interface</small>
+ </div>
+ <div class="card">
+  <h3>BATCOMPUTER</h3>
+  <small>Central information system</small>
+ </div>
+ <div class="card">
+  <h3>UTILITY BELT</h3>
+  <small>Gadget inventory interface</small>
+ </div>
+</section>
+
+<section id="notes" class="page">
+ <h2>PERSONAL DATABASE</h2>
+ <div class="card">
+  <small>YOUR NOTES ARE STORED ON THIS DEVICE</small>
+  <textarea id="notesText" placeholder="Write your notes here..."></textarea>
+  <button class="action" onclick="saveNotes()">SAVE NOTES</button>
+  <button class="action" onclick="loadNotes()">LOAD NOTES</button>
+  <p id="saveStatus"></p>
+ </div>
+</section>
+
+</main>
+
+<footer>BATMAN OS • PERSONAL PROJECT • VERSION 1.0</footer>
+
+<script>
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+}
+
+function askAlfred(){
+ const q=document.getElementById('question').value.toLowerCase().trim();
+ const reply=document.getElementById('reply');
+ if(!q){reply.textContent="Please enter a question, sir.";return;}
+ let answer="I'm currently operating in basic offline mode. I don't have an answer for that yet.";
+ if(q.includes('hello')||q.includes('hi'))
+ answer="Good day, sir. Alfred is at your service.";
+ else if(q.includes('time'))
+ answer="Current device time: "+new Date().toLocaleTimeString();
+ else if(q.includes('date'))
+ answer="Today's date: "+new Date().toLocaleDateString();
+ else if(q.includes('who are you'))
+ answer="I am Alfred, your personal Batman OS assistant.";
+ else if(q.includes('batman'))
+ answer="Batman. The Dark Knight. Protector of Gotham.";
+ else if(q.includes('help'))
+ answer="Available systems: Home, Gadget Database, Notes and Alfred Assistant.";
+ else if(q.includes('gotham'))
+ answer="Gotham City. Your mission dashboard is ready.";
+ reply.textContent=answer;
+}
+
+function saveNotes(){
+ try{
+ localStorage.setItem('batman_notes',document.getElementById('notesText').value);
+ document.getElementById('saveStatus').textContent="✓ Notes saved locally.";
+ }catch(e){
+ document.getElementById('saveStatus').textContent="Storage unavailable.";
+ }
+}
+
+function loadNotes(){
+ document.getElementById('notesText').value=localStorage.getItem('batman_notes')||'';
+ document.getElementById('saveStatus').textContent="Notes loaded.";
+}
+</script>
+
+</body>
+</html>

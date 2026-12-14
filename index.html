@@ -3,204 +3,417 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d16">
-<link rel="manifest" href="./manifest.json">
 <title>BATMAN OS</title>
-
+<link rel="manifest" href="./manifest.json">
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080d16;color:#e5edf8;
+ margin:0;background:#080d16;color:#dceaff;
  font-family:Arial,sans-serif;
 }
 header{
- padding:24px 20px;background:#101a2a;
- border-bottom:1px solid #263c59;
+ padding:20px;background:#0d192a;
+ border-bottom:1px solid #174a70;
+ display:flex;justify-content:space-between;
+ align-items:center;
 }
-.logo{font-size:27px;font-weight:900;letter-spacing:4px}
-.sub{color:#7895b9;font-size:11px;letter-spacing:3px;margin-top:7px}
-.status{color:#55dca0;font-size:12px;margin-top:16px}
-nav{display:flex;overflow-x:auto;background:#101a2a}
-nav button{
- flex:1;min-width:90px;padding:16px 8px;
- background:none;color:#91a8c5;border:0;
- border-bottom:2px solid transparent;
+h1{font-size:22px;letter-spacing:4px;margin:0}
+small{color:#64baff}
+button{
+ background:#102b43;color:#bde5ff;
+ border:1px solid #23618d;border-radius:8px;
+ padding:12px;margin:4px;font-size:14px;
 }
-nav button.active{color:#65b5ff;border-color:#65b5ff}
-main{padding:18px;max-width:750px;margin:auto}
-h2{font-size:19px;color:#80bdff}
-.card{
- background:#111e30;border:1px solid #263c59;
- border-radius:12px;padding:17px;margin:14px 0;
-}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{font-size:24px;font-weight:bold;color:#80bdff}
-small{color:#91a8c5}
+button:active{background:#17618b}
 input,textarea{
- width:100%;padding:13px;background:#080f1c;
- color:white;border:1px solid #344c6b;
- border-radius:8px;margin:8px 0;
+ width:100%;padding:13px;background:#101e30;
+ color:white;border:1px solid #245276;
+ border-radius:8px;margin:7px 0;
 }
-textarea{min-height:110px;resize:vertical}
-.action{
- background:#173d65;color:white;border:1px solid #3679b7;
- border-radius:8px;padding:12px 16px;cursor:pointer;
- margin:5px 3px 5px 0;
+main{padding:15px;max-width:650px;margin:auto}
+.card{
+ background:#0d1929;border:1px solid #17466b;
+ border-radius:12px;padding:16px;margin:12px 0;
 }
-.action:hover{background:#245a8e}
-.page{display:none}
-.page.active{display:block}
-#reply{white-space:pre-wrap;line-height:1.6}
-footer{text-align:center;padding:25px;color:#58708d;font-size:11px}
+.title{color:#65bdff;letter-spacing:2px}
+.status{color:#65ffb0;font-size:12px}
+#chat{
+ height:220px;overflow:auto;
+ background:#08121f;border-radius:8px;
+ padding:12px;font-size:14px;
+}
+.message{margin:10px 0}
+.user{color:#71caff}
+.alfred{color:#7cffb5}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.grid button{min-height:65px}
+#map{
+ height:280px;width:100%;border-radius:10px;
+ background-color:#081523;
+ background-image:
+ linear-gradient(30deg,transparent 47%,#123c55 48%,#123c55 50%,transparent 51%),
+ linear-gradient(120deg,transparent 47%,#123c55 48%,#123c55 50%,transparent 51%);
+ background-size:65px 65px;
+ position:relative;overflow:hidden;
+ border:1px solid #28628a;
+}
+#position{
+ position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%);
+ color:#65d5ff;font-size:32px;
+ text-shadow:0 0 15px #00aaff;
+}
+#coords{font-size:12px;color:#8acbff}
+video{width:100%;border-radius:10px}
+.hidden{display:none}
+footer{text-align:center;color:#53718b;padding:20px}
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="logo">BATMAN<span style="color:#65b5ff">.</span></div>
- <div class="sub">PERSONAL TACTICAL INTERFACE</div>
- <div class="status">● SYSTEM ONLINE</div>
+ <div>
+  <h1>BATMAN OS</h1>
+  <small>WAYNE SYSTEMS // PERSONAL TERMINAL</small>
+ </div>
+ <div id="connection" class="status">CHECKING...</div>
 </header>
-
-<nav>
- <button class="active" onclick="showPage('home',this)">HOME</button>
- <button onclick="showPage('assistant',this)">ALFRED AI</button>
- <button onclick="showPage('gadgets',this)">GADGETS</button>
- <button onclick="showPage('notes',this)">NOTES</button>
-</nav>
 
 <main>
 
-<section id="home" class="page active">
- <h2>WELCOME BACK, DETECTIVE.</h2>
- <div class="card">
-  <small>BATMAN OS</small>
-  <h1>GOTHAM<br>COMMAND</h1>
-  <p>Your personal command interface.</p>
-  <div class="status">● ALL LOCAL SYSTEMS READY</div>
+<section class="card">
+ <div class="title">SYSTEM STATUS</div>
+ <p>System: <span class="status">ONLINE</span></p>
+ <p>Alfred: <span id="alfredStatus">READY</span></p>
+ <p>Network: <span id="network">Checking...</span></p>
+ <button onclick="setMode('auto')">AUTO MODE</button>
+ <button onclick="setMode('online')">ONLINE</button>
+ <button onclick="setMode('offline')">OFFLINE</button>
+ <p id="modeText">Mode: AUTO</p>
+</section>
+
+<section class="card">
+ <div class="title">ALFRED AI ASSISTANT</div>
+ <div id="chat">
+  <div class="message alfred">
+   Alfred: Good day, sir. Systems are ready.
+  </div>
  </div>
+ <input id="question" placeholder="Ask Alfred anything...">
+ <button onclick="askAlfred()">SEND</button>
+ <button onclick="clearChat()">CLEAR CHAT</button>
+</section>
+
+<section class="card">
+ <div class="title">GADGET ARSENAL</div>
  <div class="grid">
-  <div class="card">
-   <small>SYSTEM</small>
-   <div class="stat">ONLINE</div>
-  </div>
-  <div class="card">
-   <small>STORAGE</small>
-   <div class="stat">LOCAL</div>
-  </div>
- </div>
- <div class="card">
-  <h2>MISSION CONTROL</h2>
-  <p>Welcome to your personal Batman interface.</p>
-  <button class="action" onclick="showPage('assistant')">OPEN ALFRED</button>
+  <button onclick="show('gps')">⌖ TACTICAL GPS</button>
+  <button onclick="show('camera')">◉ DETECTIVE VISION</button>
+  <button onclick="show('sonar')">〰 SONAR</button>
+  <button onclick="show('notes')">▤ BATCOMPUTER</button>
+  <button onclick="show('cipher')">⌘ CRYPTO ANALYZER</button>
+  <button onclick="show('calculator')">＋ CALCULATOR</button>
  </div>
 </section>
 
-<section id="assistant" class="page">
- <h2>ALFRED — ASSISTANT</h2>
- <div class="card">
-  <small>LOCAL ASSISTANT • BASIC MODE</small>
-  <p id="reply">Good day, Master Wayne. How may I assist?</p>
- </div>
- <input id="question" placeholder="Ask Alfred something...">
- <button class="action" onclick="askAlfred()">SEND</button>
- <button class="action" onclick="document.getElementById('question').value=''">CLEAR</button>
- <p><small>This is a basic offline assistant, not a full AI model.</small></p>
+<section id="gps" class="card hidden">
+ <div class="title">TACTICAL GPS // GOTHAM MODE</div>
+ <div id="map"><div id="position">⌖</div></div>
+ <p id="coords">Waiting for GPS permission...</p>
+ <button onclick="startGPS()">ACTIVATE GPS</button>
+ <button onclick="stopGPS()">STOP TRACKING</button>
+ <button onclick="compass()">COMPASS</button>
+ <p id="heading">Heading: unavailable</p>
 </section>
 
-<section id="gadgets" class="page">
- <h2>GADGET DATABASE</h2>
- <div class="card">
-  <h3>BATARANG</h3>
-  <small>Iconic fictional Batman gadget</small>
- </div>
- <div class="card">
-  <h3>GRAPNEL GUN</h3>
-  <small>Fictional traversal equipment</small>
- </div>
- <div class="card">
-  <h3>DETECTIVE VISION</h3>
-  <small>Fictional investigation interface</small>
- </div>
- <div class="card">
-  <h3>BATCOMPUTER</h3>
-  <small>Central information system</small>
- </div>
- <div class="card">
-  <h3>UTILITY BELT</h3>
-  <small>Gadget inventory interface</small>
- </div>
+<section id="camera" class="card hidden">
+ <div class="title">DETECTIVE VISION</div>
+ <video id="video" autoplay playsinline></video>
+ <button onclick="startCamera()">ACTIVATE CAMERA</button>
+ <button onclick="stopCamera()">DEACTIVATE</button>
+ <p>Camera-based visual inspection.</p>
 </section>
 
-<section id="notes" class="page">
- <h2>PERSONAL DATABASE</h2>
- <div class="card">
-  <small>YOUR NOTES ARE STORED ON THIS DEVICE</small>
-  <textarea id="notesText" placeholder="Write your notes here..."></textarea>
-  <button class="action" onclick="saveNotes()">SAVE NOTES</button>
-  <button class="action" onclick="loadNotes()">LOAD NOTES</button>
-  <p id="saveStatus"></p>
- </div>
+<section id="sonar" class="card hidden">
+ <div class="title">SONAR SCANNER</div>
+ <p>Microphone sound-level monitor</p>
+ <h1 id="soundLevel">0</h1>
+ <button onclick="startSonar()">ACTIVATE SONAR</button>
+ <button onclick="stopSonar()">STOP SONAR</button>
+ <p id="sonarStatus">Standby</p>
 </section>
 
+<section id="notes" class="card hidden">
+ <div class="title">BATCOMPUTER // PERSONAL NOTES</div>
+ <textarea id="noteText" rows="5" placeholder="Enter your notes..."></textarea>
+ <button onclick="saveNote()">SAVE NOTE</button>
+ <button onclick="loadNote()">LOAD NOTES</button>
+ <div id="savedNotes"></div>
+</section>
+
+<section id="cipher" class="card hidden">
+ <div class="title">CRYPTOGRAPHIC ANALYZER</div>
+ <textarea id="cipherText" placeholder="Enter message..."></textarea>
+ <input id="shift" type="number" value="3" placeholder="Shift">
+ <button onclick="encode()">ENCRYPT</button>
+ <button onclick="decode()">DECRYPT</button>
+ <p id="cipherResult"></p>
+</section>
+
+<section id="calculator" class="card hidden">
+ <div class="title">ALFRED CALCULATOR</div>
+ <input id="calcInput" placeholder="Example: 25*16">
+ <button onclick="calculate()">CALCULATE</button>
+ <h2 id="calcResult"></h2>
+</section>
+
+<footer>BATMAN OS // WAYNE SYSTEMS</footer>
 </main>
 
-<footer>BATMAN OS • PERSONAL PROJECT • VERSION 1.0</footer>
-
 <script>
-function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn) btn.classList.add('active');
+let mode="auto";
+let gpsWatch=null;
+let cameraStream=null;
+let audioContext=null;
+let audioFrame=null;
+
+function online(){
+ return navigator.onLine;
+}
+
+function setMode(value){
+ mode=value;
+ document.getElementById("modeText").textContent=
+ "Mode: "+value.toUpperCase();
+ updateNetwork();
+}
+
+function updateNetwork(){
+ const connected=online();
+ document.getElementById("network").textContent=
+ connected?"Internet connected":"No internet";
+ document.getElementById("connection").textContent=
+ connected?"CONNECTED":"OFFLINE";
+}
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
+updateNetwork();
+
+function show(id){
+ document.querySelectorAll("main section.card").forEach(s=>{
+  if(s.id)s.classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function reply(text){
+ const chat=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="message alfred";
+ div.textContent="Alfred: "+text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
 }
 
 function askAlfred(){
- const q=document.getElementById('question').value.toLowerCase().trim();
- const reply=document.getElementById('reply');
- if(!q){reply.textContent="Please enter a question, sir.";return;}
- let answer="I'm currently operating in basic offline mode. I don't have an answer for that yet.";
- if(q.includes('hello')||q.includes('hi'))
- answer="Good day, sir. Alfred is at your service.";
- else if(q.includes('time'))
- answer="Current device time: "+new Date().toLocaleTimeString();
- else if(q.includes('date'))
- answer="Today's date: "+new Date().toLocaleDateString();
- else if(q.includes('who are you'))
- answer="I am Alfred, your personal Batman OS assistant.";
- else if(q.includes('batman'))
- answer="Batman. The Dark Knight. Protector of Gotham.";
- else if(q.includes('help'))
- answer="Available systems: Home, Gadget Database, Notes and Alfred Assistant.";
- else if(q.includes('gotham'))
- answer="Gotham City. Your mission dashboard is ready.";
- reply.textContent=answer;
+ const input=document.getElementById("question");
+ const q=input.value.trim();
+ if(!q)return;
+
+ const chat=document.getElementById("chat");
+ const user=document.createElement("div");
+ user.className="message user";
+ user.textContent="You: "+q;
+ chat.appendChild(user);
+ input.value="";
+
+ const lower=q.toLowerCase();
+ let answer="I'm not familiar with that request yet, sir. Try asking for help.";
+
+ if(/^(hi|hello|hey)\b/.test(lower))
+  answer="Good day, sir. How may I assist you?";
+ else if(lower.includes("who are you"))
+  answer="I am Alfred, your BATMAN OS assistant.";
+ else if(lower.includes("time"))
+  answer="The current device time is "+new Date().toLocaleTimeString();
+ else if(lower.includes("date"))
+  answer="Today is "+new Date().toLocaleDateString();
+ else if(lower.includes("help"))
+  answer="I can help with maths, time, date, calculator, notes and system commands.";
+ else if(lower.includes("gotham"))
+  answer="Gotham tactical systems are standing by.";
+ else if(lower.includes("status"))
+  answer="System operational. Network: "+(online()?"connected":"offline")+".";
+ else if(lower.includes("math")||lower.includes("calculate"))
+  answer="Open the calculator gadget or ask me a simple arithmetic question.";
+ else if(/^\s*[\d\s()+*/.%\-]+\s*$/.test(q)){
+  try{
+   const result=Function('"use strict";return ('+q+')')();
+   answer="The answer is "+result+", sir.";
+  }catch(e){
+   answer="I couldn't calculate that expression.";
+  }
+ }
+ else if(lower.includes("thank"))
+  answer="You're welcome, sir.";
+
+ setTimeout(()=>reply(answer),200);
+}
+document.getElementById("question").addEventListener("keydown",e=>{
+ if(e.key==="Enter")askAlfred();
+});
+
+function clearChat(){
+ document.getElementById("chat").innerHTML="";
+ reply("Conversation cleared, sir.");
 }
 
-function saveNotes(){
+function calculate(){
+ const expression=document.getElementById("calcInput").value.trim();
+ if(!/^[0-9+\-*/().%\s]+$/.test(expression)){
+  document.getElementById("calcResult").textContent="Invalid expression";
+  return;
+ }
  try{
- localStorage.setItem('batman_notes',document.getElementById('notesText').value);
- document.getElementById('saveStatus').textContent="✓ Notes saved locally.";
+  const result=Function('"use strict";return ('+expression+')')();
+  document.getElementById("calcResult").textContent=result;
  }catch(e){
- document.getElementById('saveStatus').textContent="Storage unavailable.";
+  document.getElementById("calcResult").textContent="Calculation error";
  }
 }
 
-function loadNotes(){
- document.getElementById('notesText').value=localStorage.getItem('batman_notes')||'';
- document.getElementById('saveStatus').textContent="Notes loaded.";
+function startGPS(){
+ if(!navigator.geolocation){
+  document.getElementById("coords").textContent="GPS unavailable";
+  return;
+ }
+ document.getElementById("coords").textContent="Requesting permission...";
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  const lat=pos.coords.latitude;
+  const lon=pos.coords.longitude;
+  document.getElementById("coords").textContent=
+  "LAT: "+lat.toFixed(6)+" | LON: "+lon.toFixed(6)+
+  " | ACCURACY: "+Math.round(pos.coords.accuracy)+"m";
+ },err=>{
+  document.getElementById("coords").textContent=
+  "GPS error: "+err.message;
+ },{enableHighAccuracy:true,maximumAge:5000});
 }
 
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
+function stopGPS(){
+ if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+ gpsWatch=null;
+ document.getElementById("coords").textContent="Tracking stopped";
+}
+
+async function compass(){
+ try{
+  if(typeof DeviceOrientationEvent!=="undefined" &&
+  typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted")throw Error("Permission denied");
+  }
+  window.addEventListener("deviceorientation",e=>{
+   if(e.alpha!==null)
+    document.getElementById("heading").textContent=
+    "Heading: "+Math.round(e.alpha)+"°";
+  });
+ }catch(e){
+  document.getElementById("heading").textContent=e.message;
+ }
+}
+
+async function startCamera(){
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"}
+  });
+  document.getElementById("video").srcObject=cameraStream;
+ }catch(e){
+  alert("Camera unavailable: "+e.message);
+ }
+}
+
+function stopCamera(){
+ if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+ cameraStream=null;
+ document.getElementById("video").srcObject=null;
+}
+
+async function startSonar(){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioContext=new AudioContext();
+  const source=audioContext.createMediaStreamSource(stream);
+  const analyser=audioContext.createAnalyser();
+  source.connect(analyser);
+  analyser.fftSize=256;
+  const data=new Uint8Array(analyser.frequencyBinCount);
+  function measure(){
+   analyser.getByteTimeDomainData(data);
+   let sum=0;
+   for(const v of data)sum+=(v-128)**2;
+   const level=Math.sqrt(sum/data.length);
+   document.getElementById("soundLevel").textContent=
+   Math.round(level);
+   audioFrame=requestAnimationFrame(measure);
+  }
+  measure();
+  document.getElementById("sonarStatus").textContent="Microphone active";
+  window.sonarStream=stream;
+ }catch(e){
+  document.getElementById("sonarStatus").textContent=e.message;
+ }
+}
+
+function stopSonar(){
+ cancelAnimationFrame(audioFrame);
+ if(window.sonarStream)
+  window.sonarStream.getTracks().forEach(t=>t.stop());
+ if(audioContext)audioContext.close();
+ document.getElementById("soundLevel").textContent="0";
+ document.getElementById("sonarStatus").textContent="Standby";
+}
+
+function saveNote(){
+ localStorage.setItem("batmanNotes",
+ document.getElementById("noteText").value);
+ alert("Notes saved on this device.");
+}
+
+function loadNote(){
+ document.getElementById("noteText").value=
+ localStorage.getItem("batmanNotes")||"";
+}
+
+function cipher(shift){
+ const text=document.getElementById("cipherText").value;
+ const amount=((shift%26)+26)%26;
+ document.getElementById("cipherResult").textContent=
+ [...text].map(c=>{
+  const code=c.charCodeAt(0);
+  if(code>=65&&code<=90)return String.fromCharCode(65+(code-65+amount)%26);
+  if(code>=97&&code<=122)return String.fromCharCode(97+(code-97+amount)%26);
+  return c;
+ }).join("");
+}
+function encode(){
+ cipher(Number(document.getElementById("shift").value)||0);
+}
+function decode(){
+ cipher(-(Number(document.getElementById("shift").value)||0));
+}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
   navigator.serviceWorker.register("./sw.js")
-   .then(() => console.log("BATMAN OS: Offline ready"))
-   .catch(error => console.error(error));
+   .catch(e=>console.error("Service worker:",e));
  });
 }
 </script>
-
 </body>
 </html>

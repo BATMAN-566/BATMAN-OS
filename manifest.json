@@ -2,7 +2,7 @@
 {
   "name": "BATMAN OS",
   "short_name": "BATMAN",
-  "description": "Personal Batman-inspired offline assistant",
+  "description": "Personal Batman-inspired mobile operating interface",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,14 +11,10 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./batman-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

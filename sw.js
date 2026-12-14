@@ -1,15 +1,16 @@
 
-const CACHE_NAME = "batman-os-v1";
+const CACHE = "batman-os-v2";
 
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./batman-icon.svg"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+    caches.open(CACHE).then(cache => cache.addAll(FILES))
   );
   self.skipWaiting();
 });
@@ -18,7 +19,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
+        keys.filter(key => key !== CACHE)
           .map(key => caches.delete(key))
       )
     )
@@ -36,7 +37,7 @@ self.addEventListener("fetch", event => {
       return fetch(event.request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
+          caches.open(CACHE).then(cache =>
             cache.put(event.request, copy)
           );
         }
